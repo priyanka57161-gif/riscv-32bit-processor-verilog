@@ -10,7 +10,7 @@ module imm_gen (
     always @(*) begin
         case (opcode)
 
-            // I-type immediate (ADDI, LW, etc.)
+            // I-type immediate
             7'b0010011,
             7'b0000011: begin
                 immediate = {
@@ -19,7 +19,7 @@ module imm_gen (
                 };
             end
 
-            // S-type immediate (SW)
+            // S-type immediate
             7'b0100011: begin
                 immediate = {
                     {20{instruction[31]}},
@@ -28,7 +28,7 @@ module imm_gen (
                 };
             end
 
-            // B-type immediate (Branch)
+            // B-type immediate
             7'b1100011: begin
                 immediate = {
                     {19{instruction[31]}},
@@ -40,10 +40,8 @@ module imm_gen (
                 };
             end
 
-            // Unsupported instruction
-            default: begin
+            default:
                 immediate = 32'd0;
-            end
 
         endcase
     end
