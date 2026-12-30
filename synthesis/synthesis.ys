@@ -1,0 +1,28 @@
+# RISC-V Processor Synthesis Script
+
+# Read Verilog RTL files
+read_verilog rtl/alu.v
+read_verilog rtl/register_file.v
+read_verilog rtl/control_unit.v
+read_verilog rtl/imm_gen.v
+read_verilog rtl/program_counter.v
+read_verilog rtl/instruction_memory.v
+read_verilog rtl/data_memory.v
+read_verilog rtl/riscv_cpu.v
+
+# Select the top-level processor module
+hierarchy -check -top riscv_cpu
+
+# Perform synthesis
+proc
+opt
+memory
+opt
+techmap
+opt
+
+# Generate synthesis statistics
+stat
+
+# Write synthesized netlist
+write_verilog synthesis/riscv_synthesized.v
