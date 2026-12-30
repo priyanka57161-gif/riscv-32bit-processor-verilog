@@ -1,0 +1,32 @@
+name: RISC-V Synthesis CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  synthesis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Yosys
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y yosys
+
+      - name: Run Yosys Synthesis
+        run: |
+          yosys -s synthesis/synthesis.ys
+
+      - name: Upload Synthesis Netlist
+        uses: actions/upload-artifact@v4
+        with:
+          name: RISC-V-Synthesis-Report
+          path: |
+            synthesis/riscv_synthesized.v
