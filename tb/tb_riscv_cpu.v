@@ -19,7 +19,6 @@ module tb_riscv_cpu;
         .alu_result_out(alu_result_out)
     );
 
-    // Clock generation
     always #5 clk = ~clk;
 
     initial begin
@@ -31,12 +30,11 @@ module tb_riscv_cpu;
         reset = 1;
         cycle = 0;
 
-        // Apply reset
         #20;
         reset = 0;
 
-        // Execute sample instructions
-        for (cycle = 0; cycle < 8; cycle = cycle + 1) begin
+        // Execute instructions including BEQ
+        for (cycle = 0; cycle < 10; cycle = cycle + 1) begin
             @(posedge clk);
             #1;
             $display(
@@ -48,7 +46,7 @@ module tb_riscv_cpu;
             );
         end
 
-        // Verify register values
+        // Verify registers
         if (dut.REGFILE.registers[1] !== 32'd5)
             $fatal(1, "FAIL: x1 expected 5");
 
@@ -59,7 +57,7 @@ module tb_riscv_cpu;
             $fatal(1, "FAIL: x3 expected 15");
 
         if (dut.REGFILE.registers[4] !== 32'd15)
-            $fatal(1, "FAIL: x4 expected 15 after LW");
+            $fatal(1, "FAIL: x4 expected 15");
 
         if (dut.REGFILE.registers[5] !== 32'd0)
             $fatal(1, "FAIL: x5 expected 0");
@@ -67,13 +65,20 @@ module tb_riscv_cpu;
         if (dut.REGFILE.registers[6] !== 32'd15)
             $fatal(1, "FAIL: x6 expected 15");
 
+        // Verify BEQ behavior
+        if (dut.REGFILE.registers[7] !== 32'd0)
+            $fatal(1, "FAIL: BEQ did not skip x7 instruction");
+
+        if (dut.REGFILE.registers[8] !== 32'd77)
+            $fatal(1, "FAIL: BEQ target instruction did not execute");
+
         // Verify data memory
         if (dut.DMEM.memory[0] !== 32'd15)
             $fatal(1, "FAIL: Data memory expected 15");
 
         $display("--------------------------------");
         $display("ALL CPU TESTS PASSED!");
-        $display("Register and memory checks passed.");
+        $display("Register, memory and BEQ checks passed.");
         $display("--------------------------------");
 
         $finish;
