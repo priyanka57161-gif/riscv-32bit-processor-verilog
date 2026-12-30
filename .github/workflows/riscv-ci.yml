@@ -1,0 +1,46 @@
+
+name: RISC-V Processor CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Compile RISC-V CPU
+        run: |
+          iverilog -g2012 -o riscv_cpu_tb \
+            rtl/alu.v \
+            rtl/register_file.v \
+            rtl/control_unit.v \
+            rtl/imm_gen.v \
+            rtl/program_counter.v \
+            rtl/instruction_memory.v \
+            rtl/data_memory.v \
+            rtl/riscv_cpu.v \
+            tb/tb_riscv_cpu.v
+
+      - name: Run CPU Verification
+        run: vvp riscv_cpu_tb
+
+      - name: Upload Simulation Waveform
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RISC-V-CPU-Waveform
+          path: riscv_cpu.vcd
+          if-no-files-found: warn
